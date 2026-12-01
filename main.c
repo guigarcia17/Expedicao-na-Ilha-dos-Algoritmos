@@ -4,7 +4,10 @@
 int main(void)
 {
     Jogo jogo;
-    carregarMapaTesteSemArquivo(&jogo);
+if (!carregarMapaArquivo(&jogo, "mapa1.txt")) {
+    return 1;
+}
+ 
     const int larguraTela = 639;
     const int alturaTela = 351;
 
@@ -41,7 +44,7 @@ int main(void)
             int resposta = esperarTecla(&jogo, 1, resultado);
             if (resposta == KEY_R)
             {
-                carregarMapaTesteSemArquivo(&jogo);
+                carregarMapaArquivo(&jogo, "mapa1.txt");
                 sobJogador = '.';
                 resultado = EM_ANDAMENTO;
                 continue;

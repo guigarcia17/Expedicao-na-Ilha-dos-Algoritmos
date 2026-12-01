@@ -1,36 +1,57 @@
+#include<stdio.h>
 #include "raylib.h"
 #include "jogo.h"
+#include <string.h>
 
-int carregarMapaTesteSemArquivo(Jogo *j){
-    j->linhas = 8;
-    j->colunas = 16;
-    j->energia = 35;
-    j->minimoCristais = 3;
+int carregarMapaArquivo(Jogo *j, const char *nome) {
+    FILE *f = fopen("mapa1.txt", "r");
+    if (f == NULL) {
+        printf("Nao abriu o arquivo: %s\n", nome);
+        return 0;
+    }
+
+    /* Primeira linha: linhas, colunas, energia, minimoCristais */
+    if (fscanf(f, "%d %d %d %d", &j->linhas, &j->colunas,
+               &j->energia, &j->minimoCristais) != 4) {
+        printf("Cabecalho invalido\n");
+        fclose(f);
+        return 0;
+    }
+
+    if (j->linhas > MAX_LINHAS || j->colunas > MAX_COLUNAS) {
+        printf("Mapa maior que o permitido\n");
+        fclose(f);
+        return 0;
+    }
+
     j->cristais = 0;
-    j->movimentos = 0;
+    j->turnos = 0;
     j->mensagem[0] = '\0';
 
-    char mapaTeste[8][17] = {
-        "################",
-        "#P..#....C.....#",
-        "#.#.#.##.###.#.#",
-        "#.#R..#..A.C.#.#",
-        "#.###.#.####.#.#",
-        "#C..E...#..C.#S#",
-        "#.##..#...#..C.#",
-        "################"};
+    char linha[MAX_COLUNAS + 1];
+    int achouP = 0;
 
-    for (int i = 0; i < j->linhas; i++)
-    {
-        for (int k = 0; k < j->colunas; k++)
-        {
-            j->mapa[i][k] = mapaTeste[i][k];
-            if (j->mapa[i][k] == 'P')
-            {
+    for (int i = 0; i < j->linhas; i++) {
+        if (fscanf(f, "%40s", linha) != 1 || (int)strlen(linha) != j->colunas) {
+            printf("Linha %d do mapa invalida\n", i);
+            fclose(f);
+            return 0;
+        }
+        for (int k = 0; k < j->colunas; k++) {
+            j->mapa[i][k] = linha[k];
+            if (linha[k] == 'P') {
                 j->linhaJ = i;
                 j->colunaJ = k;
+                achouP = 1;
             }
         }
+    }
+
+    fclose(f);
+
+    if (!achouP) {
+        printf("Mapa sem posicao inicial 'P'\n");
+        return 0;
     }
     return 1;
 }

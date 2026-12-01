@@ -30,6 +30,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j); /* 1 = ok, 0 = erro */
 int carregarMapaTesteSemArquivo(Jogo *j);
 void desenharJogo(Jogo *j);
 int movimentoValido(Jogo *j, int comando);
+int carregarMapaArquivo(Jogo *j, const char *nome);
 
 /* jogador.c */
 void moverJogador(int *linha, int *coluna, int comando);
